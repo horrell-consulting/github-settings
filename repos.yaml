@@ -30,6 +30,7 @@ doks-runners:
     - pre-commit / pre-commit
     - Terraform Cloud/horrell/doks-runners-arc
     - Terraform Cloud/horrell/doks-runners-cluster
+    - terraform-plan-guard / guard
 
 github-settings:
   visibility: public
@@ -46,3 +47,4 @@ github-settings:
     - Terraform Cloud/horrell/horrell-consulting-github-settings
     - sentinel/horrell/horrell-consulting-github-settings
     - pre-commit / pre-commit
+    - terraform-plan-guard / guard
