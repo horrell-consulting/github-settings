@@ -120,9 +120,8 @@ jobs:
           Each entry copies the repository's current settings, so applying should
           only change the baseline. Before merging:
 
-          - [ ] Read the HCP plan (\`Terraform Cloud/horrell/horrell-consulting-github-settings\`)
-                and check it only imports these repositories and changes
-                baseline settings. Merging applies it.
+          - [ ] Read OpenTaco's plan comment and check it only imports these
+                repositories and changes baseline settings. Merging applies it.
           - [ ] Add \`required_status_checks\` where the repository has CI.
           - [ ] If a repository shouldn't be managed, archive it and drop its
                 entry; otherwise the next run proposes it again.

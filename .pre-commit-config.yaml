@@ -35,9 +35,4 @@ repos:
     hooks:
       - id: terraform_fmt
       - id: terraform_validate
-        # Placeholders for app_auth {}; see .github/workflows/terraform.yml.
-        args:
-          - --env-vars=GITHUB_APP_ID=0
-          - --env-vars=GITHUB_APP_INSTALLATION_ID=0
-          - --env-vars=GITHUB_APP_PEM_FILE=placeholder
       - id: terraform_tflint
