@@ -37,14 +37,13 @@ github-settings:
   description: Terraform for the settings and rulesets of the horrell-consulting repositories
   topics:
     - terraform
-    - hcp-terraform
+    - opentaco
     - github
-    - sentinel
+    - github-actions
+    - open-policy-agent
     - infrastructure-as-code
   required_status_checks:
     - validate
     - markdownlint / Markdown Lint
-    - Terraform Cloud/horrell/horrell-consulting-github-settings
-    - sentinel/horrell/horrell-consulting-github-settings
+    - OpenTaco
     - pre-commit / pre-commit
-    - terraform-plan-guard / guard

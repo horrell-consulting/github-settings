@@ -1,0 +1,14 @@
+# Copy to .envrc (gitignored) and load with direnv to run `terraform plan` locally against the same state as CI.
+# Plans only: merges apply. See MIGRATION.md for the one-off import apply.
+
+# R2 state (versions.tf). The account ID isn't a secret; it's on the Cloudflare dashboard's R2 overview page.
+export CLOUDFLARE_ACCOUNT_ID=""
+export AWS_ENDPOINT_URL_S3="https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com"
+# The R2 token for horrell-consulting-terraform-state. Read it from your password manager rather than pasting it here,
+# for example with 1Password's `op read 'op://<vault>/<item>/<field>'`.
+export AWS_ACCESS_KEY_ID=""
+export AWS_SECRET_ACCESS_KEY=""
+
+# The provider's token (providers.tf): your own gh login, which can read and change every repository in the
+# organization you administer.
+export TF_VAR_github_token="$(gh auth token)"

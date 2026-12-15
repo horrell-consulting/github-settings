@@ -1,7 +1,7 @@
 ---
 # Auto-merges Dependabot's "tooling" (Actions and pre-commit hooks) and
 # "monthly-batch" PRs once required checks pass, when every update is minor or patch.
-# terraform-plan-guard (a required check) blocks any whose plan has changes.
+# OpenTaco (opentaco.yml, a required check) fails any whose plan has changes.
 name: dependabot-automerge
 
 on:
