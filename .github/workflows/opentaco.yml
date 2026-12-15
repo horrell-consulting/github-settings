@@ -1,5 +1,6 @@
 # Plan on PR, apply on merge, with OpenTaco (formerly Digger) in backendless mode: no orchestrator or OpenTaco App,
-# just this job. The project and its steps are in digger.yml. State is in R2 (versions.tf).
+# just the shared workflow in chorrell/workflows. The project and its steps are in digger.yml. State is in R2
+# (versions.tf).
 #
 # Secrets (repository secrets, and the same five as Dependabot secrets so Dependabot PRs can plan):
 #   R2_STATE_ACCESS_KEY_ID / R2_STATE_SECRET_ACCESS_KEY   R2 API token, Object Read & Write on this repository's own
@@ -23,93 +24,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  opentaco:
-    name: OpenTaco
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  run:
     permissions:
       contents: read
       issues: write  # plan and apply comments
       pull-requests: write  # plan and apply comments
       statuses: write  # digger/plan and digger/apply statuses
+    uses: chorrell/workflows/.github/workflows/opentaco.yml@v1
+    with:
+      # Held at the version the state was last applied with; drop this to follow the shared workflow's version.
+      terraform-version: "1.16.7"
+      # The provider's token (providers.tf), minted for each run from the settings GitHub App
+      app-token-env: TF_VAR_github_token
+    secrets:
+      R2_STATE_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+      R2_STATE_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+      R2_STATE_ENDPOINT: ${{ secrets.R2_STATE_ENDPOINT }}
+      APP_CLIENT_ID: ${{ secrets.SETTINGS_APP_CLIENT_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.SETTINGS_APP_PRIVATE_KEY }}
+
+  # The required check. The called job reports as "run / OpenTaco", so this gate keeps the ruleset's name.
+  gate:
+    name: OpenTaco
+    needs: run
+    if: ${{ always() }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions: {}
     steps:
-      # The action can install Terraform itself, but without checking the download. setup-terraform matches the
-      # shared validate workflow. The wrapper is off because OpenTaco reads terraform's own output.
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4.0.1
-        with:
-          terraform_version: 1.16.7
-          terraform_wrapper: false
-
-      - name: Install Conftest
+      - name: Check the OpenTaco result
         env:
-          CONFTEST_VERSION: 0.71.1
-          CONFTEST_SHA256: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985
+          RESULT: ${{ needs.run.result }}
         run: |
-          archive="conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
-          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/${archive}" \
-            "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/${archive}"
-          echo "${CONFTEST_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
-          mkdir -p "${RUNNER_TEMP}/bin"
-          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}/bin" conftest
-          echo "${RUNNER_TEMP}/bin" >> "$GITHUB_PATH"
-
-      # Checks out the repository itself. On an open PR it plans each project the PR changes and comments the plans;
-      # when the PR merges it applies those projects. A PR closed without merging does nothing.
-      - name: Install OpenTaco CLI
-        # Pinned to a commit, the action builds its CLI from source on every run (about 3 minutes). This installs
-        # the release's prebuilt binary instead, checked against a pinned checksum, and local-dev-mode below runs
-        # it. Bump OPENTACO_VERSION and OPENTACO_SHA256 together with the action's pin.
-        env:
-          OPENTACO_VERSION: v0.6.157
-          OPENTACO_SHA256: 2079330de05f4a3a552ec608ea01096cd6c53c154985791deb861f99d8f1862e
-        run: |
-          mkdir -p "${RUNNER_TEMP}/opentaco"
-          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/opentaco/digger" \
-            "https://github.com/diggerhq/digger/releases/download/${OPENTACO_VERSION}/digger-cli-Linux-X64"
-          echo "${OPENTACO_SHA256}  ${RUNNER_TEMP}/opentaco/digger" | sha256sum -c -
-          chmod +x "${RUNNER_TEMP}/opentaco/digger"
-
-      # The provider's token (providers.tf), from the settings GitHub App. Plans need write too: with read-only
-      # Administration, GitHub leaves the merge settings and the rulesets' bypass actors out of its responses, so every
-      # plan would show them as changes. The App's key stays in this step; the token expires after an hour and is
-      # revoked when the job ends.
-      - name: Settings App token
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.SETTINGS_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SETTINGS_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] it manages every repository
-          permission-administration: write
-          permission-vulnerability-alerts: write
-          permission-contents: read
-          permission-pages: read
-
-      - name: OpenTaco
-        uses: diggerhq/digger@46af362b7c55047899dfa0cbc29f746d29f3daf0  # v0.6.157
-        with:
-          no-backend: true
-          # Backendless locking would otherwise look for AWS credentials and DynamoDB at startup and exit without
-          # them. digger.yml's pr_locks: false only takes effect later.
-          disable-locking: true
-          setup-terraform: false
-          # Run the CLI installed above rather than building one. The path must be absolute and hold `digger`.
-          local-dev-mode: true
-          local-dev-cli-path: ${{ runner.temp }}/opentaco
-        env:
-          GITHUB_CONTEXT: ${{ toJson(github) }}
-          # OpenTaco's own token, for comments here. The provider never uses it (see providers.tf).
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TF_VAR_github_token: ${{ steps.app-token.outputs.token }}
-          TF_IN_AUTOMATION: "true"
-          # Also set in digger.yml. v0.6.157 reads this only after digger.yml loads, so it adds nothing today, but it
-          # keeps telemetry off if a later version checks the environment first.
-          TELEMETRY: "false"
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
-          # The backend reads its endpoint from here (see versions.tf).
-          AWS_ENDPOINT_URL_S3: ${{ secrets.R2_STATE_ENDPOINT }}
-          # Dependabot PRs auto-merge, so their plans must have no changes (scripts/plan-guard.sh). Not on the apply
-          # after merge, which has already been reviewed.
-          PLAN_GUARD_NO_CHANGES: ${{ github.event.action != 'closed' && github.event.pull_request.user.login == 'dependabot[bot]' }}
+          echo "OpenTaco: ${RESULT}"
+          test "${RESULT}" = success

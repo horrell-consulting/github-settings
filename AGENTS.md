@@ -21,7 +21,7 @@ baseline every repository gets and for day-to-day usage.
 ├── scripts/plan-guard.sh       # Run by OpenTaco around each plan and apply: deletion guard, state backup
 └── .github/workflows/
     ├── terraform.yml           # Shared terraform-validate and the deletion policy tests, gated by the `validate` job
-    ├── opentaco.yml            # Plan on PRs, apply on merge
+    ├── opentaco.yml            # Plan on PRs, apply on merge (chorrell/workflows opentaco)
     ├── opentaco-drift.yml      # Nightly drift detection, and a keep-alive for the scheduled workflows
     ├── markdownlint.yml        # chorrell/workflows reusable markdownlint
     └── new-repos.yml           # Daily: runs new_repos.py and opens a PR on bot/new-repos (GitHub App auth);
