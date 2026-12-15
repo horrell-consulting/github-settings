@@ -20,17 +20,15 @@ doks-runners:
     - actions-runner-controller
     - digitalocean
     - github-actions
-    - hcp-terraform
     - infrastructure-as-code
     - kubernetes
+    - opentaco
     - self-hosted-runners
     - terraform
   required_status_checks:
     - markdownlint / Markdown Lint
+    - OpenTaco
     - pre-commit / pre-commit
-    - Terraform Cloud/horrell/doks-runners-arc
-    - Terraform Cloud/horrell/doks-runners-cluster
-    - terraform-plan-guard / guard
 
 github-settings:
   visibility: public
