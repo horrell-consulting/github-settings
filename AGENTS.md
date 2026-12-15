@@ -14,7 +14,6 @@ baseline every repository gets and for day-to-day usage.
 ├── versions.tf                 # Terraform >= 1.16, integrations/github ~> 6.13; s3 backend on R2
 ├── digger.yml                  # OpenTaco: one project at the root, its plan and apply steps
 ├── policy/                     # Deletion guard (Conftest), its tests, and allowed_deletes.json
-├── imports-migration.tf        # One-off: rebuilds the state in R2 (MIGRATION.md); removed after the import apply
 ├── MIGRATION.md                # How state moved from HCP Terraform to R2
 ├── outputs.tf                  # Managed repositories and their URLs; fails the plan on unknown options
 ├── modules/repository/         # The baseline: repository settings, security, Actions permissions, ruleset

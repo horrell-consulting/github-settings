@@ -1,5 +1,7 @@
 # Moving off HCP Terraform
 
+Done on 2026-12-15: the state was rebuilt in R2 and `imports-migration.tf` removed. Still to do: steps 5 and 6.
+
 This repository's plans and applies ran on HCP Terraform until December 2026, when they moved to GitHub Actions with
 [OpenTaco](https://opentaco.dev) in backendless mode, and the state moved to a Cloudflare R2 bucket.
 [AGENTS.md](AGENTS.md) describes the result; this file records how to get there.
