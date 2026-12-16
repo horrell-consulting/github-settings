@@ -18,7 +18,6 @@ baseline every repository gets and for day-to-day usage.
 ├── outputs.tf                  # Managed repositories and their URLs; fails the plan on unknown options
 ├── modules/repository/         # The baseline: repository settings, security, Actions permissions, ruleset
 ├── scripts/new_repos.py        # Adds entries to repos.yaml for repositories that aren't managed yet
-├── scripts/plan-guard.sh       # Run by OpenTaco around each plan and apply: deletion guard, state backup
 └── .github/workflows/
     ├── terraform.yml           # Shared terraform-validate and the deletion policy tests, gated by the `validate` job
     ├── opentaco.yml            # Plan on PRs, apply on merge (chorrell/workflows opentaco)
@@ -103,9 +102,9 @@ is the deploy: it applies without a confirm. The PR is where review happens.
   - `prevent_destroy` is on every resource in `modules/repository`, so a removed entry or a change that forces a
     replacement fails the plan. Replacing a ruleset would leave the branch unprotected for a moment and change its ID.
   - `prevent_destroy` only covers resources still in config. A PR that removes the guard, or renames a resource
-    without a `moved` block, plans a plain destroy. `policy/deletes.rego` (run by `scripts/plan-guard.sh`, which
+    without a `moved` block, plans a plain destroy. `policy/deletes.rego` (run by the shared `plan-guard.sh`, which
     replaced HCP's `no-deletes` Sentinel policy) fails any plan that deletes or replaces a resource.
-  - Before each apply, `scripts/plan-guard.sh` refuses to run against empty state, backs the state up to
+  - Before each apply, `plan-guard.sh` (from chorrell/workflows) refuses to run against empty state, backs the state up to
     `backups/horrell-consulting-github-settings/` in the bucket (kept and locked for 90 days, since R2 has no
     versioning), and checks a fresh plan.
 - **To unmanage a repository,** use `terraform state rm` as in the rules above, not a delete.

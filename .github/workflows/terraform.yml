@@ -22,7 +22,7 @@ jobs:
       terraform-version: latest
 
   # The unit tests for the deletion guard that OpenTaco runs on every plan
-  # (policy/, scripts/plan-guard.sh).
+  # (policy/, digger.yml).
   policy:
     name: Deletion Policy
     runs-on: ubuntu-latest
