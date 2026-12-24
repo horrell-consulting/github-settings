@@ -33,8 +33,9 @@ jobs:
       issues: write  # open the drift issue
     uses: chorrell/workflows/.github/workflows/opentaco-drift.yml@v1
     with:
-      # Held at the version the state was last applied with; drop this to follow the shared workflow's version.
-      terraform-version: "1.16.7"
+      # Holds the version, because a merge applies with no confirmation. To upgrade, change the file in a PR and read
+      # the plan.
+      terraform-version-file: .terraform-version
       # The provider's token (providers.tf), minted for each run from the settings GitHub App
       app-token-env: TF_VAR_github_token
     secrets:

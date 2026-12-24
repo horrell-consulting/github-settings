@@ -19,7 +19,7 @@ jobs:
   terraform:
     uses: chorrell/workflows/.github/workflows/terraform-validate.yml@v1
     with:
-      terraform-version: latest
+      terraform-version-file: .terraform-version
 
   # The unit tests for the deletion guard that OpenTaco runs on every plan
   # (policy/, digger.yml).

@@ -12,6 +12,7 @@ baseline every repository gets and for day-to-day usage.
 ├── providers.tf                # integrations/github, token from var.github_token (minted from the settings App in CI)
 ├── variables.tf                # owner (defaults to horrell-consulting), github_token (required, sensitive)
 ├── versions.tf                 # Terraform >= 1.16, integrations/github ~> 6.13; s3 backend on R2
+├── .terraform-version          # Terraform version for CI and for local version managers
 ├── digger.yml                  # OpenTaco: one project at the root, its plan and apply steps
 ├── policy/                     # Deletion guard (Conftest), its tests, and allowed_deletes.json
 ├── MIGRATION.md                # How state moved from HCP Terraform to R2
@@ -68,6 +69,8 @@ baseline every repository gets and for day-to-day usage.
   or its pull requests can't merge.
 - **Read every PR's plan (OpenTaco's comment) before merging.** Merging applies it. Expect only the intended changes. A
   diff on `description`, `topics` or other per-repository fields means an entry is missing a value.
+- **The Terraform version** is an exact version in `.terraform-version`. The Terraform workflows read this file, and mise
+  can read it on a laptop. Dependabot does not update it. To upgrade, change the file in a PR and read the plan.
 - **Don't apply from a laptop,** except to repair state. Merges apply, after review. `terraform plan` from a laptop
   (with `.envrc` loaded) reads the same R2 state as CI. See "Auto-apply workflow" below.
 - This repository is managed by itself, so every change goes through a pull request and is squash-merged.
