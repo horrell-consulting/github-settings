@@ -3,30 +3,9 @@
 Terraform for the settings and rulesets of the repositories owned by the `horrell-consulting` organization. See [README.md](README.md) for the
 baseline every repository gets and for day-to-day usage.
 
-## Structure
+## File Notes
 
-```text
-├── repos.yaml                  # Every managed repository and its per-repo options (plain data)
-├── main.tf                     # yamldecode(repos.yaml) into local.repos; one module.repository per entry
-├── imports.tf                  # for_each import block: adopts existing repositories on apply
-├── providers.tf                # integrations/github, token from var.github_token (minted from the settings App in CI)
-├── variables.tf                # owner (defaults to horrell-consulting), github_token (required, sensitive)
-├── versions.tf                 # Terraform >= 1.16, integrations/github ~> 6.13; s3 backend on R2
-├── .terraform-version          # Terraform version for CI and for local version managers
-├── digger.yml                  # OpenTaco: one project at the root, its plan and apply steps
-├── policy/                     # Deletion guard (Conftest), its tests, and allowed_deletes.json
-├── MIGRATION.md                # How state moved from HCP Terraform to R2
-├── outputs.tf                  # Managed repositories and their URLs; fails the plan on unknown options
-├── modules/repository/         # The baseline: repository settings, security, Actions permissions, ruleset
-├── scripts/new_repos.py        # Adds entries to repos.yaml for repositories that aren't managed yet
-└── .github/workflows/
-    ├── terraform.yml           # Shared terraform-validate and the deletion policy tests, gated by the `validate` job
-    ├── opentaco.yml            # Plan on PRs, apply on merge (chorrell/workflows opentaco)
-    ├── opentaco-drift.yml      # Nightly drift detection, and a keep-alive for the scheduled workflows
-    ├── markdownlint.yml        # chorrell/workflows reusable markdownlint
-    └── new-repos.yml           # Daily: runs new_repos.py and opens a PR on bot/new-repos (GitHub App auth);
-                                # a failed scheduled run opens an issue (chorrell/workflows scheduled-failure-issue)
-```
+- `outputs.tf` fails the plan if `repos.yaml` contains an unknown option.
 
 ## Rules
 
