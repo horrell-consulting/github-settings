@@ -30,6 +30,23 @@ doks-runners:
     - OpenTaco
     - pre-commit / pre-commit
 
+eks-spot-runners:
+  visibility: public
+  description: "Ephemeral GitHub Actions runners on EKS spot instances (amd64 + arm64/Graviton), built for cheap multi-platform Docker builds"
+  topics:
+    - actions-runner-controller
+    - amazon-eks
+    - github-actions
+    - infrastructure-as-code
+    - karpenter
+    - kubernetes
+    - self-hosted-runners
+    - spot-instances
+    - terraform
+  required_status_checks:
+    - markdownlint / Markdown Lint
+    - pre-commit / pre-commit
+
 github-settings:
   visibility: public
   description: Terraform for the settings and rulesets of the horrell-consulting repositories
